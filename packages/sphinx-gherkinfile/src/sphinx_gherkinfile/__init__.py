@@ -22,7 +22,7 @@ _package_name = "sphinx-gherkinfile"
 try:
     __version__ = str(version(_package_name))
 except PackageNotFoundError:
-    __version__ = "0.1.0"
+    __version__ = "unknown"
 
 KEYWORD_OBJTYPE = {
     "feature": "feature",

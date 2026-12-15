@@ -35,6 +35,67 @@ are required in CI.
 * `just fix` applies safe fixes, formats and checks the result.
 * `just check` checks style, runs the locked tests and builds documentation and wheels.
 
+## Testing
+
+Run these recipes at the workspace root. Each suite has a separate pytest
+process so that Sphinx and Docutils registrations do not leak across packages.
+
+| Command | Scope |
+| --- | --- |
+| `just test` | All member, policy, fixture and combined tests with the locked dependencies |
+| `just test-unit` | Python logic and policy checks |
+| `just test-integration` | Sphinx builds, linter samples and combined tests |
+| `just test-cli` | Installed entry points and the Sphinx command line |
+| `just test-package sphinx-autoimage` | One package, selected by distribution name |
+| `just test-combined` | All five extensions in one project |
+| `just test-parallel` | Two pytest workers per package, with the combined suite running separately |
+| `just test-packaging` | Build fresh wheels and check each in a separate runtime environment |
+| `just coverage` | Branch and line coverage of production code, including CLI subprocesses |
+
+Read the HTML report at `build/coverage/html/index.html` or use
+`build/coverage/coverage.xml`. CI uploads both. No minimum percentage is enforced.
+The packaging checks also run against CI's actual release artifacts.
+The linter must work without Sphinx. The feature extension must pull in the
+local linter through its own runtime requirements.
+
+### Writing tests
+
+Keep tests next to their package under `tests/unit`, `tests/integration` or
+`tests/cli`. Add directories only when needed. Put reusable Sphinx inputs in
+`tests/roots/test-NAME`, including a minimal `conf.py` and `index.rst`.
+Use the workspace's development environment. The internal helper under
+`testing/sphinx-test-support` is a development dependency outside the release
+members. Each extension loads `sphinx.testing.fixtures` and
+`sphinx_test_support.fixtures` in its test conftest.
+
+For a new integration test use a copied root or an inline example.
+
+```python
+def test_feature(sphinx_build):
+    result = sphinx_build("autofeature")
+    assert "Parameter module changed" in result.text
+    assert result.select("table")
+
+
+def test_missing_label(sphinx_build):
+    sphinx_build(rst=":ref:`undefined-label`", expect_warnings=["undefined-label"])
+```
+
+By default any Sphinx diagnostic or unsuccessful status fails the test.
+Each regular expression in `expect_warnings` or `expect_errors` consumes one
+message. Use `expect_diagnostics` only when supported releases differ in
+severity. Assert exceptions separately with `pytest.raises`. Prefer DOM
+selectors (`one` requires exactly one match), doctrees or parsed JSON over
+HTML formatting. Cross-case action references are supported. Verify the
+link target and displayed action number.
+
+Use `sphinx_project` to modify files between calls to `project.build()`.
+These reuse the same environment. Read the first output before rebuilding
+because both results point to the same files. The combined suite checks
+HTML, SingleHTML and Sphinx's own parallel reading and domain merging on
+platforms where parallel builds are available. This last test is separate
+from pytest worker concurrency.
+
 ## Compatibility
 
 Use `just matrix` for Python 3.14 or `just matrix 3.13` to select an interpreter.
@@ -70,11 +131,61 @@ in the READMEs, package metadata and guides together.
 
 ## Releases
 
-Bump the versions of changed packages before publishing, run `uv lock`
-and commit reviewed changes. Push a unique tag matching `extensions-*`.
-The CI workflow tests Linux and Windows before publishing the six wheels
-as individual GitHub Release assets. Package versions are independent.
-A release tag identifies the workspace snapshot. No PyPI upload runs.
+All six distributions start at `26.4`. The first component is the two-digit
+year and the second identifies the shared release series within that year.
+Omit the patch component for the initial release of a series.
+
+- For a package-specific change, increment only that package's patch level.
+  For example, `sphinx-autoimage` can move to `26.4.1` and then `26.4.2`
+  while `sphinx-rst-table` stays at `26.4` or moves independently to `26.4.1`.
+- For a shared change such as a new Python range or Sphinx policy, move
+  all six packages to the next series, e.g. `26.5` or `27.1` in the next year.
+  Start each package without a patch suffix again.
+- The virtual root and the internal test helper are outside this scheme.
+
+### Tagging a release
+
+| Tag | Required version in package metadata |
+| --- | --- |
+| `v26.4` | All six distributions must declare exactly `26.4`. |
+| `v26.4.1-sphinx-gherkinfile` | Only `sphinx-gherkinfile` must declare exactly `26.4.1`. |
+| `v26.4.1-gherkin-lint` | Only `gherkin-lint` must declare exactly `26.4.1`. |
+
+Use the distribution name from `[project].name`. Patch numbers start at 1.
+The tag describes the change. Every release contains all six wheels from the
+tagged commit, each with its own version. No PyPI upload runs.
+
+For a patch, edit the affected package's `pyproject.toml` first. For example,
+after changing `sphinx-gherkinfile` to `26.4.1`, run the following from the root.
+
+```sh
+uv lock
+just check-tag v26.4.1-sphinx-gherkinfile
+just check
+git add packages/sphinx-gherkinfile uv.lock
+git diff --cached
+git commit -m "Fix feature file handling"
+git push
+```
+
+Once the release commit is on the intended branch, tag that commit. If you
+use pull requests, check out the merged commit before tagging.
+
+```sh
+git tag -a v26.4.1-sphinx-gherkinfile -m "Fix feature file handling"
+git push origin v26.4.1-sphinx-gherkinfile
+```
+
+For the first shared release, check the committed baseline with
+`just check-tag v26.4`, then use `git tag -a v26.4 -m "Shared release 26.4"`
+and `git push origin v26.4`.
+
+The local check reads the working tree and makes no changes. GitHub Actions
+checks the tagged commit before building. Only pushes of tags matching
+`v*` start the release workflow path. A malformed tag, unknown distribution
+or version mismatch fails verification. Branch pushes, pull requests and
+manual runs cannot publish releases. After Linux and Windows verification
+and the Sphinx matrix pass, GitHub attaches the tested wheels individually.
 
 ## Typography
 

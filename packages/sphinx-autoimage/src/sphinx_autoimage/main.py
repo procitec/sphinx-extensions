@@ -167,7 +167,7 @@ def get_config_autoimage_sources(env: BuildEnvironment) -> list[Path]:
     if not raw_sources:
         raw_sources = ["."]
 
-    srcdir = Path(getattr(env, "srcdir", env.app.srcdir)).resolve()
+    srcdir = Path(env.srcdir if hasattr(env, "srcdir") else env.app.srcdir).resolve()
     sources: list[Path] = []
 
     for raw_source in raw_sources:
@@ -192,7 +192,7 @@ def _is_remote_uri(uri: str) -> bool:
 def _doc_source_dir(env: BuildEnvironment, docname: str | None = None) -> Path:
     docname = docname or getattr(env, "docname", None)
     if not docname:
-        return Path(getattr(env, "srcdir", env.app.srcdir)).resolve()
+        return Path(env.srcdir if hasattr(env, "srcdir") else env.app.srcdir).resolve()
 
     try:
         path = env.doc2path(docname, base=True)

@@ -150,7 +150,9 @@ class GherkinFileDirective(SphinxDirective):
             if keyword.docstring:
                 literal = nodes.literal_block(keyword.docstring.content, keyword.docstring.content)
                 if keyword.docstring.mediatype:
-                    literal["language"] = keyword.docstring.mediatype
+                    literal["language"] = (
+                        "text" if keyword.docstring.mediatype == "text/plain" else keyword.docstring.mediatype
+                    )
                 content.append(literal)
             if keyword.datatable:
                 content.append(self._render_datatable(keyword.datatable))

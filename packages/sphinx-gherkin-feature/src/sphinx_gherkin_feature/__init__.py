@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from importlib.metadata import PackageNotFoundError, version
 from typing import Any
 
 from sphinx.application import Sphinx
@@ -10,7 +11,10 @@ from .domain import GherkinDomain
 from .lexer import GherkinFeatureLexer
 from .writer import write_feature_files
 
-__version__ = "0.1.3"
+try:
+    __version__ = version("sphinx-gherkin-feature")
+except PackageNotFoundError:
+    __version__ = "unknown"
 
 
 def register_lexer(app: Sphinx) -> None:

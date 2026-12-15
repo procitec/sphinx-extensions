@@ -1,8 +1,8 @@
 Changelog
 =========
 
-Unreleased
-----------
+26.4
+----
 
 - Fix links from the test specification index to case headings and action rows.
 

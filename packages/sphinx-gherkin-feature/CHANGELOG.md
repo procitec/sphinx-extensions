@@ -1,5 +1,9 @@
 # Changelog
 
+## 26.4
+
+- Adopt the workspace release series and report the installed package version to Sphinx.
+
 ## 0.1.4
 
 - Ensure generated files and code has newline at EOF.

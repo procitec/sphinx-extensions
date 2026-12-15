@@ -54,6 +54,7 @@ def test_target(target, wheels):
             python,
             "Sphinx==" + version,
             "pytest>=8",
+            ROOT / "testing/sphinx-test-support",
             "pytest-xdist>=3.5",
             "pyparsing!=3.0.4",
             "packaging==26.4",

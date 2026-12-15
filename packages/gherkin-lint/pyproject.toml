@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gherkin-lint"
-version = "26.1.1"
+version = "26.4"
 description = "Lint Gherkin feature files"
 readme = "README.md"
 requires-python = ">=3.13"

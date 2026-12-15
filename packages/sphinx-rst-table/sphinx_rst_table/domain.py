@@ -105,3 +105,11 @@ class TblDomain(Domain):
         # name, dispname, type, docname, anchor, priority
         logger.debug(f"adding referency to rows: {name}, {index_entry}, {anchor}")
         self.data["rows"].append((name, index_entry, "Row", self.env.docname, anchor, 0))
+
+    def clear_doc(self, docname):
+        for key in ("tables", "rows"):
+            self.data[key] = [entry for entry in self.data[key] if entry[3] != docname]
+
+    def merge_domaindata(self, docnames, otherdata):
+        for key in ("tables", "rows"):
+            self.data[key].extend(entry for entry in otherdata[key] if entry[3] in docnames)
