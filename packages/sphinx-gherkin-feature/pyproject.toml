@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sphinx-gherkin-feature"
+version = "0.1.4"
+description = "Render Gherkin feature scripts in Sphinx and optionally write them as .feature files."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+authors = [
+  { name = "Your Name" }
+]
+keywords = ["sphinx", "gherkin", "bdd", "cucumber", "documentation"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Environment :: Web Environment",
+  "Framework :: Sphinx :: Extension",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Documentation",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  "Sphinx>=7.2,<10",
+  "Pygments>=2.14",
+  "requests<2.34",
+  "gherkin-lint",
+]
+
+[dependency-groups]
+dev = [
+  "build>=1.2",
+  "pytest>=8",
+  "ruff>=0.6",
+  "twine>=5",
+]
+
+[project.urls]
+Repository = "https://github.com/procitec/sphinx-extensions/tree/main/packages/sphinx-gherkin-feature"
+Documentation = "https://procitec.github.io/sphinx-extensions/sphinx-gherkin-feature/"
+Issues = "https://github.com/procitec/sphinx-extensions/issues"
+
+[tool.uv]
+package = true
+
+[tool.uv.sources]
+gherkin-lint = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sphinx_gherkin_feature"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+src = ["src", "tests"]

@@ -1,0 +1,88 @@
+name: Sphinx extensions
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+    tags: ['extensions-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.13', '3.14']
+    runs-on: ${{ matrix.os }}
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.15'
+      - name: Compare Sphinx declarations before resolution
+        run: uv run --no-project tools/check_sphinx.py
+      - run: uv sync --locked --all-packages --all-groups
+      - run: uv pip check
+      - name: Ruff lint
+        run: uv run --no-sync ruff check packages tools docs
+      - name: Ruff formatting
+        run: uv run --no-sync ruff format --check packages tools docs
+      - run: uv run --no-sync python tools/test_all.py
+      - name: Build all extension wheels
+        run: uv build --all-packages --wheel
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        with:
+          name: wheels
+          path: dist/*.whl
+          if-no-files-found: error
+
+  compatibility:
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.13', '3.14']
+        sphinx: ['7', '8.1.3', '8', '9']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.15'
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheels
+          path: dist
+      - name: Test release wheels with Sphinx ${{ matrix.sphinx }}
+        run: python tools/matrix.py --dist dist --target ${{ matrix.sphinx }}
+
+  release:
+    needs: [verify, compatibility]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/extensions-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: wheels
+          path: dist
+      - name: Attach individual wheels to the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/*.whl --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

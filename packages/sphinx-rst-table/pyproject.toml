@@ -1,0 +1,63 @@
+[project]
+name = "sphinx-rst-table"
+version = "26.1"
+description = "Sphinx extension to create tables with normal Sphinx/ReST directives"
+readme = "README.rst"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "team procitec", email = "info@procitec.de" },
+]
+keywords = ["sphinx", "documentation", "tables", "restructuredtext"]
+
+dependencies = ["Sphinx>=7.2,<10"]
+
+classifiers = [
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
+
+[project.urls]
+Repository = "https://github.com/procitec/sphinx-extensions/tree/main/packages/sphinx-rst-table"
+Documentation = "https://procitec.github.io/sphinx-extensions/sphinx-rst-table/"
+Issues = "https://github.com/procitec/sphinx-extensions/issues"
+
+[dependency-groups]
+dev = [
+  { include-group = "test" },
+  { include-group = "lint" },
+]
+test = [
+  "pytest>=8.0",
+  "pytest-xdist>=3.5",
+  "pyparsing!=3.0.4",
+]
+lint = [
+  "ruff>=0.13",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "sphinx_rst_table"
+module-root = ""
+source-include = [
+  "/docs/**",
+  "/tests/**",
+  "/tox.toml",
+  "/Makefile",
+  "/translations.sh",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+  "--tb=long",
+  "--log-level=DEBUG",
+]
+
+[tool.ruff]
+extend = "../../pyproject.toml"
