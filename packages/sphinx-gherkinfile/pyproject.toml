@@ -8,7 +8,8 @@ version = "26.4"
 description = "Minimal Sphinx extension for rendering external Gherkin feature files."
 readme = "README.md"
 requires-python = ">=3.13"
-license = "BSD-2-Clause-Patent"
+license = "MIT AND BSD-2-Clause-Patent"
+license-files = ["LICENSE", "LICENSE.sphinx-gherkin"]
 authors = [
   { name = "PROCITEC GmbH" },
 ]
@@ -49,6 +50,7 @@ packages = ["src/sphinx_gherkinfile"]
 [tool.hatch.build.targets.sdist]
 only-include = [
   "LICENSE",
+  "LICENSE.sphinx-gherkin",
   "README.md",
   "pyproject.toml",
   "src",

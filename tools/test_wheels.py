@@ -5,7 +5,9 @@ import os
 import subprocess
 import sys
 import tempfile
+from email.parser import BytesParser
 from pathlib import Path
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,6 +24,24 @@ def main():
             check_wheels(Path(tmp))
 
 
+def check_license(wheel, source):
+    """Ensure the release metadata and the bundled notice match the package."""
+    expected = "MIT"
+    notices = {"LICENSE"}
+    if source.name == "sphinx-gherkinfile":
+        expected = "MIT AND BSD-2-Clause-Patent"
+        notices.add("LICENSE.sphinx-gherkin")
+    with ZipFile(wheel) as archive:
+        metadata = next(path for path in archive.namelist() if path.endswith(".dist-info/METADATA"))
+        headers = BytesParser().parsebytes(archive.read(metadata), headersonly=True)
+        if headers.get("License-Expression") != expected or not notices.issubset(headers.get_all("License-File", [])):
+            raise SystemExit(f"{wheel.name} must declare {expected} and include {sorted(notices)}")
+        for name in sorted(notices):
+            notice = archive.read(metadata.removesuffix("METADATA") + "licenses/" + name).decode("utf-8")
+            if notice.splitlines() != (source / name).read_text(encoding="utf-8").splitlines():
+                raise SystemExit(f"{wheel.name} contains a different notice than {source / name}")
+
+
 def check_wheels(dist):
     wheels = {}
     for package in sorted(ROOT.glob("packages/*/pyproject.toml")):
@@ -29,6 +49,7 @@ def check_wheels(dist):
         files = list(dist.glob(f"{module}-*.whl"))
         if len(files) != 1:
             raise SystemExit(f"Expected one wheel for {module} in {dist}, found {len(files)}")
+        check_license(files[0], package.parent)
         wheels[module] = files[0]
     for module, wheel in wheels.items():
         print(f"Checking {wheel.name}", flush=True)

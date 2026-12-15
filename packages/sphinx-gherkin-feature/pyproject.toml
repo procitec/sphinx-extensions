@@ -9,8 +9,9 @@ description = "Render Gherkin feature scripts in Sphinx and optionally write the
 readme = "README.md"
 requires-python = ">=3.13"
 license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-  { name = "Your Name" }
+  { name = "PROCITEC GmbH" }
 ]
 keywords = ["sphinx", "gherkin", "bdd", "cucumber", "documentation"]
 classifiers = [
@@ -19,7 +20,6 @@ classifiers = [
   "Environment :: Web Environment",
   "Framework :: Sphinx :: Extension",
   "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.13",

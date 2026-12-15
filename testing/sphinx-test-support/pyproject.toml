@@ -6,6 +6,8 @@ build-backend = "uv_build"
 name = "sphinx-test-support"
 version = "0.1.0"
 requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["Sphinx>=7.2,<10", "pytest>=8", "beautifulsoup4>=4.12"]
 
 [tool.ruff]

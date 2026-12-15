@@ -1,6 +1,10 @@
 # Sphinx extensions
 
 Five Sphinx extensions and a standalone Gherkin linter share one uv workspace.
+Original workspace code uses the [MIT License](LICENSE).
+The parser in sphinx-gherkinfile includes code from sphinx-gherkin under
+[BSD-2-Clause-Patent](packages/sphinx-gherkinfile/LICENSE.sphinx-gherkin).
+The bundled Inter fonts use the [SIL Open Font License 1.1](docs/_static/fonts/Inter-LICENSE.txt).
 
 | Documentation | Purpose |
 | --- | --- |

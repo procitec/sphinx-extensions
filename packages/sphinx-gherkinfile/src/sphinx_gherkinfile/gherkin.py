@@ -1,3 +1,7 @@
+# Derived from sphinx-gherkin by Charles Bouchard-Légaré (2022).
+# See LICENSE.sphinx-gherkin for the upstream BSD-2-Clause-Patent terms.
+# Original PROCITEC contributions are covered by LICENSE (MIT).
+
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Sequence
