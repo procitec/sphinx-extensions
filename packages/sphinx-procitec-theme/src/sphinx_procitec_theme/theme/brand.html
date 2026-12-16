@@ -1,0 +1,4 @@
+<div class="guide"><a href="{{ pathto(root_doc)|e }}">{{ project|e }}</a></div>
+{% if theme_show_version|tobool and (release or version) %}
+  <div class="edition">{{ (release or version)|e }}</div>
+{% endif %}

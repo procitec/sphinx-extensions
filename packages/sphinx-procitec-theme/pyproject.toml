@@ -1,0 +1,28 @@
+[build-system]
+requires = ["uv_build>=0.11.8,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "sphinx-procitec-theme"
+version = "26.4"
+description = "Alabaster-based HTML theme for PROCITEC and go2signals documentation."
+requires-python = ">=3.13"
+readme = "README.md"
+license = "LicenseRef-Procitec-Internal AND OFL-1.1"
+license-files = ["LICENSE", "LICENSE.Inter", "LICENSE.logos"]
+authors = [{ name = "PROCITEC GmbH" }]
+dependencies = ["Sphinx>=7.2,<10", "alabaster>=0.7.14,<2"]
+
+[project.entry-points."sphinx.html_themes"]
+procitec = "sphinx_procitec_theme"
+
+[project.urls]
+Documentation = "https://procitec.github.io/sphinx-extensions/sphinx-procitec-theme/"
+Repository = "https://github.com/procitec/sphinx-extensions/tree/main/packages/sphinx-procitec-theme"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+src = ["src", "tests"]

@@ -1,0 +1,10 @@
+{% set tree = toctree(includehidden=theme_sidebar_includehidden, collapse=theme_sidebar_collapse) %}
+{% if tree or display_toc %}
+<h3>{{ _('Contents') }}</h3>
+{{ tree or toc }}
+{% endif %}
+{% if theme_extra_nav_links %}
+  {% for text, uri in theme_extra_nav_links.items() %}
+    <a class="workspace" href="{{ pathto(uri, 1)|e }}">{{ text|e }}</a>
+  {% endfor %}
+{% endif %}

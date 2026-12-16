@@ -1,3 +1,9 @@
+Scope of the workspace MIT license
+The entire packages/sphinx-procitec-theme directory is excluded.
+See packages/sphinx-procitec-theme/LICENSE for the proprietary theme
+and LICENSE.Inter in that directory for the bundled Inter fonts.
+Other third-party notices remain applicable.
+
 MIT License
 
 Copyright (c) 2026 PROCITEC GmbH

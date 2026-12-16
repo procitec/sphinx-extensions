@@ -1,0 +1,9 @@
+{% extends "alabaster/layout.html" %}
+{% block sidebarlogo %}
+  {% set go2 = theme_brand == 'go2signals' %}
+  {% set asset = 'go2signals.svg' if go2 else 'procitec-full.png' %}
+  <a class="brand" href="{{ pathto(root_doc)|e }}">
+    <img src="{{ (logo_url or pathto('_static/' ~ asset, 1))|e }}"
+         alt="{{ (logo_alt or project) if logo_url else ('go2signals' if go2 else 'PROCITEC') }}"/>
+  </a>
+{% endblock %}

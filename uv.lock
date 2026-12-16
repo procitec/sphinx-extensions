@@ -14,6 +14,7 @@ members = [
     "sphinx-extensions-workspace",
     "sphinx-gherkin-feature",
     "sphinx-gherkinfile",
+    "sphinx-procitec-theme",
     "sphinx-rst-table",
     "sphinx-test-spec",
 ]
@@ -1104,6 +1105,21 @@ requires-dist = [
 dev = [
     { name = "pytest", specifier = ">=8" },
     { name = "ruff", specifier = ">=0.8" },
+]
+
+[[package]]
+name = "sphinx-procitec-theme"
+version = "26.4"
+source = { editable = "packages/sphinx-procitec-theme" }
+dependencies = [
+    { name = "alabaster" },
+    { name = "sphinx" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alabaster", specifier = ">=0.7.14,<2" },
+    { name = "sphinx", specifier = ">=7.2,<10" },
 ]
 
 [[package]]

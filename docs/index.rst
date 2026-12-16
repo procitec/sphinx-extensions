@@ -6,6 +6,11 @@ and install them in the Python environment used to build your documentation.
 For example, with the downloaded wheel in the current directory, run
 ``uv pip install ./sphinx_autoimage-*.whl`` in a POSIX shell.
 
+Themes
+------
+
+* `sphinx-procitec-theme <sphinx-procitec-theme/index.html>`_ is proprietary. Only PROCITEC GmbH and its employees acting for the company may use it.
+
 Images and tables
 -----------------
 

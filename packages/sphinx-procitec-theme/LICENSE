@@ -1,0 +1,40 @@
+PROCITEC Employee Use License
+License identifier: LicenseRef-Procitec-Internal
+
+Copyright (c) 2026 PROCITEC GmbH. All rights reserved.
+
+Scope
+This license covers the original materials in sphinx-procitec-theme,
+including its source code, templates, stylesheets, documentation, tests
+and the PROCITEC and go2signals logos. The workspace MIT license does
+not apply to these materials.
+
+Authorized use
+Only PROCITEC GmbH and its current employees acting within the scope of
+their employment for PROCITEC GmbH may install, run, copy, modify and
+build the theme for company purposes. Employees may share copies only
+within PROCITEC GmbH for those purposes. Employee permission ends when
+employment ends. Personal use is excluded.
+
+Publication and viewing
+PROCITEC GmbH may publish the theme, its source and packages, and may
+distribute or publish documentation generated with the theme, including
+the assets required to display it. Employees may do so on behalf of
+PROCITEC GmbH when authorized by the company.
+
+Readers may view the resulting documentation and load or cache its assets
+as needed to display it. This does not grant permission to extract or
+reuse the theme or logos in other publications, products or projects.
+
+Restrictions
+No other person or organization, including contractors, customers and
+affiliates, receives permission under this license to use, modify,
+redistribute, sublicense or sell the theme or its components. Public
+availability does not grant such permission. No separate trademark rights
+are granted.
+
+Other rights
+Third-party materials remain under their respective licenses. In
+particular, the Inter fonts are covered by the SIL Open Font License 1.1
+included in LICENSE.Inter. Nothing here limits mandatory statutory rights
+or rights independently granted under applicable hosting platform terms.

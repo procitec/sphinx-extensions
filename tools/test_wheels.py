@@ -28,6 +28,15 @@ def check_license(wheel, source):
     """Ensure the release metadata and the bundled notice match the package."""
     expected = "MIT"
     notices = {"LICENSE"}
+    if source.name == "sphinx-procitec-theme":
+        expected = "LicenseRef-Procitec-Internal AND OFL-1.1"
+        notices.update({"LICENSE.Inter", "LICENSE.logos"})
+        license_text = (source / "LICENSE").read_text(encoding="utf-8")
+        if (
+            not license_text.startswith("PROCITEC Employee Use License")
+            or "LicenseRef-Procitec-Internal" not in license_text
+        ):
+            raise SystemExit("Expected the proprietary PROCITEC theme license")
     if source.name == "sphinx-gherkinfile":
         expected = "MIT AND BSD-2-Clause-Patent"
         notices.add("LICENSE.sphinx-gherkin")

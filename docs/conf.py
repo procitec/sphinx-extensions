@@ -1,5 +1,4 @@
 project = "Sphinx extensions"
-html_theme = "alabaster"
+html_theme = "procitec"
+copyright = "2026, PROCITEC GmbH"
 exclude_patterns = ["_build"]
-html_static_path = ["_static"]
-html_css_files = ["typography.css"]

@@ -35,6 +35,9 @@ def validate(site):
         pages[page.resolve()] = parser
     errors = []
     for page, data in pages.items():
+        for asset in ("procitec.css", "typography.css", "procitec-full.png"):
+            if not any(urlsplit(url).path.endswith("_static/" + asset) for url in data.urls):
+                errors.append(f"{page.relative_to(site)} missing theme resource {asset}")
         for url in data.urls:
             parts = urlsplit(url)
             if parts.scheme or parts.netloc:
@@ -44,8 +47,15 @@ def validate(site):
                 parts.fragment and path in pages and unquote(parts.fragment) not in pages[path].ids
             ):
                 errors.append(f"{page.relative_to(site)} -> {url}")
+    for css in site.rglob("_static/typography.css"):
+        fonts = css.parent / "fonts"
+        for subset in ("latin", "latin-ext"):
+            for style in ("normal", "italic"):
+                font = fonts / f"inter-{subset}-wght-{style}.woff2"
+                if not font.is_file() or not font.stat().st_size:
+                    errors.append(f"Missing font {font.relative_to(site)}")
     if errors:
-        raise SystemExit("Broken local links\n" + "\n".join(errors))
+        raise SystemExit("Site validation failed\n" + "\n".join(errors))
     print(f"Checked local links across {len(pages)} pages")
 
 

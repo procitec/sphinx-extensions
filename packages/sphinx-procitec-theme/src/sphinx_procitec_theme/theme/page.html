@@ -1,0 +1,17 @@
+{% extends "basic/page.html" %}
+{% block body %}
+  {% if theme_show_breadcrumbs|tobool and pagename != root_doc %}
+    <nav class="crumbs" aria-label="{{ _('Breadcrumbs') }}">
+      <a href="{{ pathto(root_doc)|e }}">{{ project|e }}</a>
+      {% for parent in parents %} / <a href="{{ parent.link|e }}">{{ parent.title }}</a>{% endfor %}
+      / {{ title }}
+    </nav>
+  {% endif %}
+  {{ super() }}
+  {% if theme_show_navigation|tobool and (prev or next) %}
+    <nav class="chapters">
+      {% if prev %}<a rel="prev" href="{{ prev.link|e }}">← {{ prev.title }}</a>{% endif %}
+      {% if next %}<a rel="next" href="{{ next.link|e }}">{{ next.title }} →</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}
