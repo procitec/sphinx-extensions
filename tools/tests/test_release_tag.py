@@ -1,58 +1,104 @@
+import importlib.util
+import subprocess
+from pathlib import Path
+
 import pytest
-from check_release_tag import main, read_versions, validate
+
+SCRIPT = Path(__file__).resolve().parents[1] / "check_release_tag.py"
+spec = importlib.util.spec_from_file_location("release", SCRIPT)
+release = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(release)
+G = release.FIRST_GENERATION
 
 
-def test_common_release():
-    validate("v26.4", {"gherkin-lint": "26.4", "sphinx-gherkinfile": "26.4"})
+def command(root, *args):
+    subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
 
 
-def test_common_release_reports_every_mismatch():
-    with pytest.raises(ValueError, match=r"gherkin-lint=26\.4\.1, sphinx-autoimage=26\.4\.2"):
-        validate("v26.5", {"sphinx-autoimage": "26.4.2", "gherkin-lint": "26.4.1"})
+def write(root, major, minor=0, python=">=3.13"):
+    member = root / "packages" / "example"
+    member.mkdir(parents=True, exist_ok=True)
+    (member / "pyproject.toml").write_text(
+        f'[project]\nname="Example_Tool"\nversion="{major}.{minor}.0"\n', encoding="utf-8"
+    )
+    (root / "pyproject.toml").write_text(
+        f'[project]\nversion="{major}.0.0"\nrequires-python="{python}"\ndependencies=["sphinx>=7.2,<10"]\n'
+        '[tool.uv]\nconstraint-dependencies=["sphinx>=7.2,<10", "pytest>=8"]\n'
+        '[tool.ubreq.external-tools]\nubc-min-version="0.41.0"\n'
+        '[tool.ubreq.members.example-tool]\nruntime=["sphinx"]\n',
+        encoding="utf-8",
+    )
 
 
-@pytest.mark.parametrize("name", ["sphinx-gherkinfile", "sphinx-gherkin-feature", "gherkin-lint"])
-def test_independent_patch(name):
-    validate(f"v26.10.12-{name}", {name: "26.10.12", "sphinx-autoimage": "26.10.3"})
+@pytest.fixture
+def repo(tmp_path):
+    command(tmp_path, "init", "-b", "main")
+    command(tmp_path, "config", "user.email", "ci@example.org")
+    command(tmp_path, "config", "user.name", "CI")
+    command(tmp_path, "config", "commit.gpgsign", "false")
+    command(tmp_path, "config", "tag.gpgsign", "false")
+    write(tmp_path, G)
+    command(tmp_path, "add", ".")
+    command(tmp_path, "commit", "-m", "baseline")
+    command(tmp_path, "tag", "-a", f"v{G}.0.0", "-m", "initial")
+    return tmp_path
 
 
-@pytest.mark.parametrize(
-    "tag",
-    [
-        "extensions-26.4",
-        "26.4",
-        "v26.4.1",
-        "v26.4-sphinx-autoimage",
-        "v26.04",
-        "v26.4.0-sphinx-autoimage",
-        "v26.4.01-sphinx-autoimage",
-        "v26.4.1-",
-        "v26.4/foo",
-    ],
-)
-def test_invalid_syntax(tag):
+def test_generation(repo):
+    release.check(repo, f"v{G}.0.0")
+    write(repo, G, python=">=3.14")
+    with pytest.raises(ValueError, match="Generation update"):
+        release.check(repo)
+    write(repo, G + 1, python=">=3.14")
+    release.check(repo, f"v{G + 1}.0.0")
+    write(repo, G + 1, minor=1)
+    with pytest.raises(ValueError, match="reset"):
+        release.check(repo)
+
+
+def test_package_tag(repo):
+    write(repo, G, 1)
+    command(repo, "commit", "-am", "feature")
+    tag = f"v{G}.1.0-example-tool"
+    command(repo, "tag", tag)
+    assert release.reference(repo, tag)[1] == f"v{G}.0.0"
+    assert release.reference(repo)[1] == tag
+    release.check(repo, tag)
+    release.check(repo, base=f"v{G}.0.0")
+    write(repo, G)
+    with pytest.raises(ValueError, match="increase"):
+        release.check(repo)
+
+
+def test_first_parent(repo):
+    command(repo, "checkout", "-b", "maintenance")
+    command(repo, "commit", "--allow-empty", "-m", "patch")
+    command(repo, "tag", f"v{G}.0.1-example-tool")
+    command(repo, "checkout", "main")
+    command(repo, "merge", "--no-ff", "maintenance", "-m", "merge")
+    assert release.reference(repo)[1] == f"v{G}.0.0"
+
+
+@pytest.mark.parametrize("tag", ["v27.0", "v27.01.0", "v27.0.0-example", "v27.1.0", "27.0.0", "v27.0.1-", "v27.1.1/a"])
+def test_invalid_tag(tag):
     with pytest.raises(ValueError, match="Invalid tag"):
-        validate(tag, {"sphinx-autoimage": "26.4"})
+        release.release_tag(tag)
 
 
-def test_unknown_distribution():
+def test_package_validation():
+    release.validate("v27.0.1-example", {"example": "27.0.1", "other": "27.1.0"})
     with pytest.raises(ValueError, match="Unknown package"):
-        validate("v26.4.1-sphinx-test-support", {"sphinx-autoimage": "26.4.1"})
+        release.validate("v27.0.1-unknown", {"example": "27.0.1"})
+    with pytest.raises(ValueError, match="requires"):
+        release.validate("v27.0.0", {"example": "27.0.1"})
 
 
-def test_patch_must_match_named_distribution():
-    with pytest.raises(ValueError, match=r"gherkin-lint=26\.4"):
-        validate("v26.4.1-gherkin-lint", {"gherkin-lint": "26.4", "sphinx-autoimage": "26.4.1"})
-
-
-def test_github_tag_reads_only_release_metadata(tmp_path, monkeypatch, capsys):
-    for directory in ["packages/example", "testing/helper", "."]:
-        path = tmp_path / directory / "pyproject.toml"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(f'[project]\nname = "{path.parent.name}"\nversion = "26.4.1"\n', encoding="utf-8")
-    assert read_versions(tmp_path) == {"example": "26.4.1"}
-    monkeypatch.setattr("check_release_tag.ROOT", tmp_path)
-    monkeypatch.setattr("sys.argv", ["check_release_tag.py"])
-    monkeypatch.setenv("GITHUB_REF_NAME", "v26.4.1-example")
-    main()
-    assert "Valid release tag v26.4.1-example" in capsys.readouterr().out
+def test_compatible_extension(repo):
+    write(repo, G, python=">=3.12")
+    release.check(repo)
+    f = repo / "pyproject.toml"
+    f.write_text(f.read_text().replace(">=7.2,<10", ">=7.2.0,<11").replace("pytest>=8", "pytest>=9"))
+    release.check(repo)
+    f.write_text(f.read_text().replace(">=7.2.0,<11", ">=8,<11"))
+    with pytest.raises(ValueError, match="sphinx"):
+        release.check(repo)

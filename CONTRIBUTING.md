@@ -131,61 +131,62 @@ in the READMEs, package metadata and guides together.
 
 ## Releases
 
-All seven distributions start at `26.4`. The first component is the two-digit
-year and the second identifies the shared release series within that year.
-Omit the patch component for the initial release of a series.
+The root and all seven distributions start at `27.0.0`.
+Use `GENERATION.FEATURE.PATCH`. The virtual root stays at `G.0.0`.
+Packages share the generation and can independently add compatible features
+or fixes. This includes gherkin-lint, which has no Sphinx dependency.
+The internal test helper is outside the scheme.
 
-- For a package-specific change, increment only that package's patch level.
-  For example, `sphinx-autoimage` can move to `26.4.1` and then `26.4.2`
-  while `sphinx-rst-table` stays at `26.4` or moves independently to `26.4.1`.
-- For a shared change such as a new Python range or Sphinx policy, move
-  all seven packages to the next series, e.g. `26.5` or `27.1` in the next year.
-  Start each package without a patch suffix again.
-- The virtual root and the internal test helper are outside this scheme.
+The root Python and Sphinx ranges define compatibility. Removing support for
+any previously supported version requires a new generation. Extending a
+range is compatible. For incompatible changes to directives, roles, data
+formats or CLI behavior, start a new generation manually. The check cannot
+infer these changes from source code. Review package-specific dependencies
+separately.
 
-### Tagging a release
-
-| Tag | Required version in package metadata |
+| Command | Effect |
 | --- | --- |
-| `v26.4` | All seven distributions must declare exactly `26.4`. |
-| `v26.4.1-sphinx-gherkinfile` | Only `sphinx-gherkinfile` must declare exactly `26.4.1`. |
-| `v26.4.1-gherkin-lint` | Only `gherkin-lint` must declare exactly `26.4.1`. |
+| `just versions` | Show the root and all package versions. |
+| `just check-generation` | Compare the working tree with the last release. |
+| `just check-generation v27.0.0` | Compare against a specific baseline. |
+| `just check-tag v27.0.0` | Check the initial release before tagging. |
+| `just bump-patch sphinx-autoimage` | Increase its patch number only. |
+| `just bump-minor sphinx-autoimage` | Increase its feature number and reset its patch. |
+| `just bump-generation` | Advance the root and every package to the next G.0.0. |
 
-Use the distribution name from `[project].name`. Patch numbers start at 1.
-The tag describes the change. Every release contains all seven wheels from the
-tagged commit, each with its own version. No PyPI upload runs.
+Only explicit bump commands edit version fields. They update uv.lock and
+restore the original files if locking fails. Review the diff before committing.
+The checks, sync, builds and CI never increment versions.
 
-For a patch, edit the affected package's `pyproject.toml` first. For example,
-after changing `sphinx-gherkinfile` to `26.4.1`, run the following from the root.
+### Git and CI
+
+Use a full clone with current tags. The first generation starts at
+`v27.0.0`. Earlier calendar releases are ignored. A generation tag requires
+every package to have the exact root version. A package tag uses its normalized
+distribution name, for example `v27.1.0-sphinx-autoimage` or
+`v27.0.1-gherkin-lint`. All wheels are attached to each GitHub release.
+There is no PyPI upload.
+
+The check walks the first-parent history from HEAD. It accepts both annotated
+and lightweight release tags and skips the candidate commit during a tag
+build. Merged maintenance tags on other lines do not change the baseline.
+Keep failed tags cleaned up or moved, and refresh local tags after moving
+them. A shallow checkout fails the automatic check. An extracted source
+archive has no history, so only the current metadata can be checked.
+Use `just check-generation TAG` to select an existing reference explicitly.
+
+Run `just check` and `just check-tag TAG` before tagging the reviewed commit.
+For example, after a compatible change and a manual version update:
 
 ```sh
-uv lock
-just check-tag v26.4.1-sphinx-gherkinfile
-just check
-git add packages/sphinx-gherkinfile uv.lock
-git diff --cached
-git commit -m "Fix feature file handling"
-git push
+just check-tag v27.1.0-sphinx-autoimage
+git tag -a v27.1.0-sphinx-autoimage -m "Add image options"
+git push origin v27.1.0-sphinx-autoimage
 ```
 
-Once the release commit is on the intended branch, tag that commit. If you
-use pull requests, check out the merged commit before tagging.
-
-```sh
-git tag -a v26.4.1-sphinx-gherkinfile -m "Fix feature file handling"
-git push origin v26.4.1-sphinx-gherkinfile
-```
-
-For the first shared release, check the committed baseline with
-`just check-tag v26.4`, then use `git tag -a v26.4 -m "Shared release 26.4"`
-and `git push origin v26.4`.
-
-The local check reads the working tree and makes no changes. GitHub Actions
-checks the tagged commit before building. Only pushes of tags matching
-`v*` start the release workflow path. A malformed tag, unknown distribution
-or version mismatch fails verification. Branch pushes, pull requests and
-manual runs cannot publish releases. After Linux and Windows verification
-and the Sphinx matrix pass, GitHub attaches the tested wheels individually.
+GitHub Actions fetches full history and validates release tags on pushes
+matching `v*`. Only tagged releases can publish wheels after verification
+on Linux and Windows and the Sphinx matrix.
 
 ## Theme licensing
 

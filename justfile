@@ -6,10 +6,6 @@ default:
 policy:
     uv run --no-project tools/check_sphinx.py
 
-# Validate a release tag locally without creating a tag or changing versions.
-check-tag tag:
-    uv run --no-project python tools/check_release_tag.py -- {{quote(tag)}}
-
 # Install all workspace members and development groups from uv.lock.
 sync: policy
     uv sync --locked --all-packages --all-groups
@@ -54,7 +50,7 @@ matrix-one target python="3.14":
     uv run --no-project --python {{quote(python)}} python tools/matrix.py --target {{quote(target)}}
 
 # Run all local checks and build the wheels. Stop on the first failure.
-check: lint format-check test docs build
+check: check-generation lint format-check test docs build
 
 # Update the Sphinx resolution in uv.lock without editing package metadata.
 update-sphinx: policy
@@ -83,3 +79,25 @@ coverage: sync
 
 test-packaging:
     uv run --no-project python tools/test_wheels.py
+
+# Display the workspace generation and individual versions.
+versions:
+    uv run --no-project --with packaging==26.4 python tools/check_release_tag.py --versions
+
+# Compare with the last first-parent release or an explicit tag.
+check-generation base="":
+    uv run --no-project --with packaging==26.4 python tools/check_release_tag.py --base {{quote(base)}}
+
+# Validate a release without creating a tag.
+check-tag tag:
+    uv run --no-project --with packaging==26.4 python tools/check_release_tag.py --tag {{quote(tag)}}
+
+# Explicit version changes only. No commit, tag or publication.
+bump-generation:
+    uv run --no-project --with packaging==26.4 python tools/check_release_tag.py --generation
+
+bump-minor package:
+    uv run --no-project --with packaging==26.4 python tools/check_release_tag.py --minor {{quote(package)}}
+
+bump-patch package:
+    uv run --no-project --with packaging==26.4 python tools/check_release_tag.py --patch {{quote(package)}}

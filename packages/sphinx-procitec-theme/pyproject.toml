@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "sphinx-procitec-theme"
-version = "26.4"
+version = "27.0.0"
 description = "Alabaster-based HTML theme for PROCITEC and go2signals documentation."
 requires-python = ">=3.13"
 readme = "README.md"

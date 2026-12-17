@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sphinx-gherkin-feature"
-version = "26.4"
+version = "27.0.0"
 description = "Render Gherkin feature scripts in Sphinx and optionally write them as .feature files."
 readme = "README.md"
 requires-python = ">=3.13"
