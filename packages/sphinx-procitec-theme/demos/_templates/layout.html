@@ -1,0 +1,26 @@
+{% extends "!layout.html" %}
+{% block relbar1 %}
+<header class="preview">
+  <div class="preview-inner">
+    <div class="preview-row">
+      <a class="preview-back" href="../../index.html">← Theme guide</a>
+      <nav aria-label="Demo pages">
+        {% for group, first in preview.groups.items() %}
+          <a href="../{{ first }}/index.html"{% if group == preview.group %} aria-current="true"{% endif %}>{{ 'Headings &amp; lists' if group == 'headings' else group|capitalize }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+    <div class="preview-row">
+      <nav aria-label="Variants">
+        {% for key, label in preview.variants.items() %}
+          <a href="../{{ key }}/{{ 'chapter' if pagename == 'chapter' else 'index' }}.html"{% if key == preview.key %} aria-current="page"{% endif %}>{{ label|e }}</a>
+        {% endfor %}
+      </nav>
+      <details>
+        <summary>Show conf.py</summary>
+        <pre><code>{{ snippet|e }}</code></pre>
+      </details>
+    </div>
+  </div>
+</header>
+{% endblock %}
