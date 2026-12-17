@@ -124,6 +124,14 @@ owns its own `docs/` with a Sphinx configuration and a guide. The extension
 guides render the same example files they display as source. Warnings fail
 the build. The site directory is replaced only after all guides build.
 
+Run `just docs` and follow **theme demos** on the overview to compare
+the theme variants locally. Each variant is a separate Sphinx build.
+To add one, choose a unique directory name, a label and theme options
+in `GROUPS` in `tools/theme_demos.py`. The first entry opens by default.
+Variants in a group share the same sample from
+`packages/sphinx-procitec-theme/demos/<group>.inc`. The navigation and
+**Show conf.py** snippet are generated from the same settings.
+
 The documentation workflow checks pull requests. Pushes and manual runs on
 `main` deploy the combined site. Select **GitHub Actions** as the source
 under **Settings → Pages** once. If the repository moves, update the URLs

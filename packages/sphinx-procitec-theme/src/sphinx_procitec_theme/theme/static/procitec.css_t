@@ -21,8 +21,29 @@ div.documentwrapper { min-width: var(--minimum); flex: 1; width: auto; }
 div.bodywrapper { margin: 0; }
 div.body { padding: 0; min-width: 0; max-width: none; color: #202730; overflow-wrap: anywhere; }
 div.body section > p { max-width: var(--text); }
-div.body h1 { color: var(--brand); margin: 0 0 .65em; }
+div.body h1 { color: #202730; margin: 0 0 .65em; }
 div.body :is(h2,h3,h4) { color: #202730; margin: 1.3em 0 .6em; }
+{% if theme_red_list_markers|lower == 'true' %}
+div.body :is(ul, ol) > li::marker { color: var(--brand); }
+{% endif %}
+{% for level in theme_red_headings %}
+div.body h{{ level }} { color: var(--brand); }
+{% endfor %}
+div.body .procitec-red { color: var(--brand); }
+{% if theme_uppercase_headings|lower == 'true' %}
+div.body :is(h1,h2,h3) { text-transform: uppercase; letter-spacing: .015em; }
+{% endif %}
+{% set lines = theme_underline_headings %}
+{% if lines == 'auto' %}
+{% set lines = [2, 3] if theme_heading_style == 'underline' else [] %}
+{% endif %}
+{% for level in range(1, 7) if level in lines %}
+{% if level <= 2 %}
+div.body h{{ level }} { padding-bottom: 7px; border-bottom: 2px solid #e40046; }
+{% else %}
+div.body h{{ level }} { padding-bottom: 5px; border-bottom: 1px solid #d7dadd; }
+{% endif %}
+{% endfor %}
 div.body a, div.footer a { color: var(--link); text-underline-offset: .18em; }
 div.body a:hover, div.sphinxsidebar a:hover { color: var(--brand); text-decoration: underline; }
 div.sphinxsidebar {
@@ -71,10 +92,14 @@ div.body pre { background: #f4f5f6; padding: 16px; border-left: 4px solid var(--
 div.body div.admonition { background: #f5f6f7; border: 0; border-left: 4px solid #3b4898; padding: 12px 18px; }
 div.body div:is(.warning,.danger,.error) { border-color: var(--brand); }
 div.body div:is(.tip,.hint) { border-color: #62b22f; }
-div.body table.docutils:not(.need,.needtable,.needs_table,.need_rd_table) { width: 100%; border-collapse: collapse; font-size: 14px; }
+div.body table.docutils:not(.need,.needtable,.needs_table,.need_rd_table) { width: 100%; border-collapse: collapse; font-size: 14px; box-shadow: none; }
 div.body table.docutils:not(.need,.needtable,.needs_table,.need_rd_table) > :is(thead,tbody) > tr > :is(th,td) { border: 1px solid #c0cbd2; padding: 9px 13px; }
 div.body table.docutils:not(.need,.needtable,.needs_table,.need_rd_table) > thead > tr { background: var(--line); border-bottom: 2px solid var(--brand); }
-div.body table.docutils:not(.need,.needtable,.needs_table,.need_rd_table) > tbody > tr:nth-child(even) { background: #f5f6f7; }
+{% if theme_table_striping != 'off' %}
+div.body table.docutils:not(.need,.needtable,.needs_table,.need_rd_table) > tbody > tr:nth-child(even) {
+    background-color: {{ '#f5f6f7' if theme_table_striping == 'marp' else '#fbfbfc' }};
+}
+{% endif %}
 div.body img { max-width: 100%; }
 div.footer { display: block; border-top: 1px solid var(--line); padding-top: 15px; color: #566470; }
 @media screen and (max-width: 780px) {

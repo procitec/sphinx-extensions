@@ -9,6 +9,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from theme_demos import build_previews
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "build/site"
 
@@ -27,7 +29,7 @@ class Links(HTMLParser):
                 self.ids.add(value)
 
 
-def validate(site):
+def validate(site, previews):
     pages = {}
     for page in site.rglob("*.html"):
         parser = Links()
@@ -35,7 +37,11 @@ def validate(site):
         pages[page.resolve()] = parser
     errors = []
     for page, data in pages.items():
-        for asset in ("procitec.css", "typography.css", "procitec-full.png"):
+        options = previews.get(page.parent, {})
+        assets = ["procitec.css", "typography.css"]
+        if not options.get("nosidebar"):
+            assets.append("go2signals.svg" if options.get("brand") == "go2signals" else "procitec-full.png")
+        for asset in assets:
             if not any(urlsplit(url).path.endswith("_static/" + asset) for url in data.urls):
                 errors.append(f"{page.relative_to(site)} missing theme resource {asset}")
         for url in data.urls:
@@ -87,7 +93,8 @@ def main():
                 check=True,
                 env={**os.environ, "SPHINX_WORKSPACE_SITE": "1"},
             )
-        validate(base / "site")
+        previews = build_previews(base)
+        validate(base / "site", previews)
         if SITE.exists():
             shutil.rmtree(SITE)
         (base / "site").rename(SITE)

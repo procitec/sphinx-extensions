@@ -11,6 +11,9 @@ Themes
 
 * `sphinx-procitec-theme <sphinx-procitec-theme/index.html>`_ is proprietary. Only PROCITEC GmbH and its employees acting for the company may use it.
 
+* Explore the `theme demos <sphinx-procitec-theme/demos/procitec/index.html>`_
+  and compare the same content with different settings.
+
 Images and tables
 -----------------
 

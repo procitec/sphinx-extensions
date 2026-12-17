@@ -6,6 +6,22 @@ PROCITEC HTML theme
    Only PROCITEC GmbH and its employees acting for the company may use
    this theme. Everyone may read the published guides. See the license below.
 
+.. only:: workspace_site
+
+   Live demos
+   ----------
+
+   Select a variant above the sample manual. Open **Show conf.py** to
+   see the exact settings used to build it.
+
+   * `Brands <demos/procitec/index.html>`_ compares PROCITEC and go2signals.
+   * `Headings and lists <demos/plain/index.html>`_ shows line colors, uppercase headings and list markers.
+   * `Tables <demos/marp/index.html>`_ compares Marp, subtle and unstriped rows.
+   * `Layout <demos/standard/index.html>`_ compares page width, sidebar, search and chapter navigation.
+
+Getting started
+---------------
+
 Install the theme wheel alongside Sphinx. Select the theme in ``conf.py``.
 Sphinx discovers it automatically through the installed entry point.
 
@@ -27,6 +43,94 @@ For a go2signals manual with large diagrams, add the following settings.
        "show_search": False,
    }
 
+Heading styles
+--------------
+
+Headings use ``"plain"`` by default. To add full-width rules below second-
+and third-level headings, set the following option in ``conf.py``.
+
+.. code-block:: python
+
+   html_theme_options = {"heading_style": "underline"}
+
+The rule below H2 is red (2 px) and the one below H3 is light gray (1 px).
+To select individual levels, supply ``underline_headings`` in ``conf.py``.
+
+.. code-block:: python
+
+   html_theme_options = {
+       "red_headings": [1],
+       "underline_headings": [1, 2, 3],
+   }
+
+In this example, only H1 has red text. H1 and H2 have a red rule
+(2 px, ``#E40046``), and H3 has a light gray rule (1 px, ``#D7DADD``).
+H4 through H6 also use the gray rule when selected. The rules span the
+content width and leave sidebar headings unchanged.
+
+An explicit list overrides ``heading_style``. Use ``[]`` to disable all
+rules, or omit the list to keep the existing style settings.
+
+To display H1 through H3 in uppercase, set ``uppercase_headings`` to
+``True``. This works independently of ``heading_style``. For example,
+to enable both options, use the following configuration.
+
+.. code-block:: python
+
+   html_theme_options = {
+       "heading_style": "underline",
+       "uppercase_headings": True,
+   }
+
+CSS changes only the displayed headings. Source text, anchor IDs and
+sidebar labels retain their original spelling.
+
+Red headings and inline text
+----------------------------
+
+Set ``red_headings`` to a list of HTML heading levels from 1 through 6.
+The default ``[1]`` colors only the page title. Use ``[1, 2]`` for H1
+and H2, ``[2, 4]`` for H2 and H4, or ``[]`` to disable red headings.
+The setting works independently of underlining and capitalization.
+
+.. code-block:: python
+
+   html_theme_options = {
+       "red_headings": [1, 2],
+       "red_list_markers": True,
+       "table_striping": "marp",
+   }
+
+Use the ``:red:`` role to highlight a word or phrase in a paragraph,
+list item or table cell. The theme registers this role automatically for
+HTML and SingleHTML. For other builders, add ``"sphinx_procitec_theme"``
+to ``extensions`` so the text is preserved even without the theme CSS.
+
+.. code-block:: rst
+
+   Save the configuration :red:`before restarting` the application.
+
+Save the configuration :red:`before restarting` the application.
+
+Table rows
+----------
+
+Regular tables use the md-slides shade on every second body row by default.
+Choose ``"subtle"`` for a lighter background or ``"off"`` for
+unstriped rows. This setting leaves the table header unchanged.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Mode
+     - Alternate row color
+   * - ``subtle``
+     - ``#FBFBFC``
+   * - ``marp``
+     - ``#F5F6F7`` (default)
+   * - ``off``
+     - No alternating background
+
 Display options
 ---------------
 
@@ -36,6 +140,25 @@ Display options
    * - Option
      - Default
      - Effect
+   * - ``red_headings``
+     - ``[1]``
+     - Select the heading levels that use PROCITEC red.
+   * - ``red_list_markers``
+     - ``False``
+     - Color bullets and ordered list numbers in PROCITEC red, including nested lists.
+       The text and sidebar keep their usual colors.
+   * - ``table_striping``
+     - ``"marp"``
+     - Choose ``"subtle"``, ``"marp"`` or ``"off"`` for regular tables.
+   * - ``heading_style``
+     - ``"plain"``
+     - Use ``"underline"`` to separate sections with horizontal lines.
+   * - ``underline_headings``
+     - From ``heading_style``
+     - Select levels 1 through 6 independently of the heading text color.
+   * - ``uppercase_headings``
+     - ``False``
+     - Display H1, H2 and H3 in uppercase in the document body.
    * - ``brand``
      - ``"procitec"``
      - Select the PROCITEC or go2signals logo.
