@@ -125,7 +125,8 @@ guides render the same example files they display as source. Warnings fail
 the build. The site directory is replaced only after all guides build.
 
 Run `just docs` and follow **theme demos** on the overview to compare
-the theme variants locally. Each variant is a separate Sphinx build.
+the theme variants locally. Each variant builds in auto, light and dark mode. The switch uses static
+links and preserves the selected example.
 To add one, choose a unique directory name, a label and theme options
 in `GROUPS` in `tools/theme_demos.py`. The first entry opens by default.
 Variants in a group share the same sample from

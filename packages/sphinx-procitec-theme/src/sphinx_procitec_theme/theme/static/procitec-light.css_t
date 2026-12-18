@@ -1,0 +1,2 @@
+{% set dark = false %}
+{% include "procitec-palette.jinja" %}

@@ -48,23 +48,34 @@ GROUPS = {
 }
 
 
+SCHEMES = ("auto", "light", "dark")
+
+
+def directory(key, scheme):
+    return key if scheme == "auto" else f"{key}-{scheme}"
+
+
 def previews():
     for group, variants in GROUPS.items():
         for key, (label, options) in variants.items():
-            yield group, key, label, options
+            for scheme in SCHEMES:
+                yield group, directory(key, scheme), label, {**options, "color_scheme": scheme}
 
 
 def build_previews(base):
     destinations = {}
     for group, key, label, options in previews():
         target = base / "site" / THEME / "demos" / key
+        scheme = options["color_scheme"]
+        variant = key.removesuffix(f"-{scheme}")
         context = {
+            "schemes": {mode: directory(variant, mode) for mode in SCHEMES},
             "group": group,
             "key": key,
             "label": label,
             "options": options,
-            "groups": {name: next(iter(items)) for name, items in GROUPS.items()},
-            "variants": {slug: title for slug, (title, _) in GROUPS[group].items()},
+            "groups": {name: directory(next(iter(items)), scheme) for name, items in GROUPS.items()},
+            "variants": {directory(slug, scheme): title for slug, (title, _) in GROUPS[group].items()},
         }
         subprocess.run(
             [

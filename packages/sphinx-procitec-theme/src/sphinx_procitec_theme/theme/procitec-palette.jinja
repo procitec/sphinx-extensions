@@ -1,0 +1,73 @@
+{# Resolve both sheets at build time. QLiteHtmlBrowser receives plain CSS. #}
+{% set page = '#191d23' if dark else '#ffffff' %}
+{% set text = '#e6e9ed' if dark else '#202730' %}
+{% set muted = '#a4afbd' if dark else '#566470' %}
+{% set brand = '#ff4778' if dark else '#e50045' %}
+{% set link = '#ff7098' if dark else '#bc003a' %}
+{% set line = '#39414c' if dark else '#e1e5e7' %}
+{% set surface = '#222830' if dark else '#f5f6f7' %}
+{% set code = '#252c35' if dark else '#f4f5f6' %}
+html, body, div.document, div.documentwrapper, div.body, div.sphinxsidebar {
+    background-color: {{ page }};
+    color: {{ text }};
+}
+html { color-scheme: {{ 'dark' if dark else 'light' }}; }
+div.body h1, div.body h2, div.body h3, div.body h4, div.body h5, div.body h6,
+div.sphinxsidebar h3, div.sphinxsidebar h4, div.sphinxsidebar p,
+div.sphinxsidebar a, div.sphinxsidebar li { color: {{ text }}; }
+{% for level in theme_red_headings %}
+div.body h{{ level }} { color: {{ brand }}; }
+{% endfor %}
+{% set lines = theme_underline_headings %}
+{% if lines == 'auto' %}
+{% set lines = [2, 3] if theme_heading_style == 'underline' else [] %}
+{% endif %}
+{% for level in range(1, 7) if level in lines %}
+{% if level <= 2 %}
+div.body h{{ level }} { padding-bottom: 7px; border-bottom: 2px solid {{ brand if dark else '#e40046' }}; }
+{% else %}
+div.body h{{ level }} { padding-bottom: 5px; border-bottom: 1px solid {{ '#515c69' if dark else '#d7dadd' }}; }
+{% endif %}
+{% endfor %}
+div.body .procitec-red { color: {{ brand }}; }
+{% if theme_red_list_markers|lower == 'true' %}
+div.body ul > li::marker, div.body ol > li::marker { color: {{ brand }}; }
+{% endif %}
+div.body a, div.footer a, div.sphinxsidebar a.workspace, .chapters a, .crumbs a { color: {{ link }}; }
+div.body a:hover, div.sphinxsidebar a:hover { color: {{ brand }}; }
+.edition, .crumbs, div.footer { color: {{ muted }}; }
+div.sphinxsidebar, div.sphinxsidebar a.workspace, div.footer, .chapters { border-color: {{ line }}; }
+div.sphinxsidebar li.current > a { border-left-color: {{ brand }}; background-color: {{ surface }}; }
+div.sphinxsidebar input[type=text] { background-color: {{ surface }}; color: {{ text }}; border-color: {{ muted }}; }
+div.sphinxsidebar input[type=submit] { background-color: #bc003a; color: white; border-color: #bc003a; }
+div.body pre { background-color: {{ code }}; border-left-color: {{ brand }}; }
+div.body div.admonition { background-color: {{ surface }}; border-left-color: {{ '#96adff' if dark else '#3b4898' }}; }
+div.body div.warning, div.body div.danger, div.body div.error { border-color: {{ brand }}; }
+div.body div.tip, div.body div.hint { border-color: #62b22f; }
+{% set table = 'div.body table.docutils:not(.need):not(.needtable):not(.needs_table):not(.need_rd_table)' %}
+{{ table }} th, {{ table }} td { border-color: {{ '#475260' if dark else '#c0cbd2' }}; }
+{{ table }} > thead > tr { background-color: {{ line }}; border-bottom-color: {{ brand }}; }
+{% if theme_table_striping != 'off' %}
+{{ table }} > tbody > tr:nth-child(even) {
+    background-color: {{ ('#20262e' if dark else '#f5f6f7') if theme_table_striping == 'marp' else ('#1c2128' if dark else '#fbfbfc') }};
+}
+{% endif %}
+{% if dark %}
+/* Preserve the original artwork and its contrast on dark pages. */
+div.sphinxsidebar .brand img { background-color: white; padding: 8px; box-sizing: border-box; }
+div.body code, div.body tt, div.body kbd, div.body .highlight, div.body pre {
+    color: {{ text }}; background-color: {{ code }};
+}
+div.body dt, div.body dd, div.body caption, div.body p.admonition-title { color: {{ text }}; }
+div.body span.highlighted { background-color: #624814; color: white; }
+div.body a.headerlink { color: {{ muted }}; }
+div.body a.headerlink:hover, div.body table.footnote, div.body dt:target,
+div.body div.viewcode-block:target { background-color: {{ surface }}; }
+div.body a.reference, div.body code.xref, div.body tt.xref { border-color: {{ muted }}; }
+div.body a code, div.body a tt, div.body div.admonition code.xref,
+div.body div.admonition tt.xref { background-color: {{ code }}; color: {{ link }}; }
+div.body div.admonition p.admonition-title { background-color: transparent; }
+div.sphinxsidebar input::placeholder { color: {{ muted }}; }
+{{ procitec_dark_tokens }}
+div.body .highlight .hll { background-color: #484332; }
+{% endif %}

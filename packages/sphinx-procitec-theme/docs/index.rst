@@ -11,6 +11,7 @@ PROCITEC HTML theme
    Live demos
    ----------
 
+   Switch between **Auto**, **Light** and **Dark** on any demo page.
    Select a variant above the sample manual. Open **Show conf.py** to
    see the exact settings used to build it.
 
@@ -42,6 +43,50 @@ For a go2signals manual with large diagrams, add the following settings.
        "sidebarwidth": 260,
        "show_search": False,
    }
+
+Color schemes
+-------------
+
+Use the light default for a desktop application that supplies its own CSS.
+For a browser, follow the system setting with
+
+.. code-block:: python
+
+   html_theme_options = {"color_scheme": "auto"}
+
+The theme always writes both palettes. The page loads
+``_static/procitec-light.css`` first. The ``dark`` setting adds
+``_static/procitec-dark.css`` for screens. With ``auto``, that second
+sheet applies only when the browser matches ``prefers-color-scheme: dark``.
+Printing keeps the light palette. No JavaScript is needed for color selection.
+Both brands keep their original logos on a white backing. Dark code blocks
+use Monokai token colors.
+
+QLiteHtmlBrowser
+~~~~~~~~~~~~~~~~
+
+Build with ``color_scheme="light"`` and bundle the entire ``_static`` directory.
+Read the generated dark CSS as UTF-8 text. Pass its contents to ``setCSS()``
+before loading the first page. For example, with a URL already displayed:
+
+.. code-block:: cpp
+
+   const auto palette = browser.palette();
+   const bool dark = palette.color(QPalette::Text).lightness()
+                   > palette.color(QPalette::Base).lightness();
+   QString css = applicationCss;
+   if (dark)
+       css += "\n" + darkCss;
+   browser.setCSS(css);
+   browser.reload();
+
+Keep any existing application CSS in ``applicationCss`` because ``setCSS()``
+replaces the external CSS string. When switching back to light, send only
+the application CSS (an empty string if unused). If the page came from
+``setHtml()``, call it again with the original content and base URL instead
+of reloading the URL. The two palettes have literal colors and no media
+queries. Browser-specific layout features such as sticky positioning
+still depend on the renderer.
 
 Heading styles
 --------------
@@ -159,6 +204,9 @@ Display options
    * - ``uppercase_headings``
      - ``False``
      - Display H1, H2 and H3 in uppercase in the document body.
+   * - ``color_scheme``
+     - ``"light"``
+     - Choose ``"light"``, ``"dark"`` or ``"auto"``. See `Color schemes`_.
    * - ``brand``
      - ``"procitec"``
      - Select the PROCITEC or go2signals logo.

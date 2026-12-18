@@ -16,6 +16,11 @@
           <a href="../{{ key }}/{{ 'chapter' if pagename == 'chapter' else 'index' }}.html"{% if key == preview.key %} aria-current="page"{% endif %}>{{ label|e }}</a>
         {% endfor %}
       </nav>
+      <nav aria-label="Color scheme">
+        {% for mode, slug in preview.schemes.items() %}
+          <a href="../{{ slug }}/{{ 'chapter' if pagename == 'chapter' else 'index' }}.html"{% if mode == theme_color_scheme %} aria-current="true"{% endif %}>{{ mode|capitalize }}</a>
+        {% endfor %}
+      </nav>
       <details>
         <summary>Show conf.py</summary>
         <pre><code>{{ snippet|e }}</code></pre>

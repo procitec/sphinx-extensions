@@ -25,10 +25,10 @@ def test_theme(tmp_path, builder, brand):
     assert "procitec.css" in html and "typography.css" in html
     assert len(list((static / "fonts").glob("*.woff2"))) == 4
     css = (static / "procitec.css").read_text(encoding="utf-8")
-    assert ("--page: none;" if wide else "--page: 1120px;") in css
-    assert ("--sidebar: 310px;" if wide else "--sidebar: 260px;") in css
-    assert ("--text: none;" if wide else "--text: 74ch;") in css
-    assert ("--minimum: 600px;" if wide else "--minimum: 0px;") in css
+    assert ("max-width: none;" if wide else "max-width: 1120px;") in css
+    assert ("flex: 0 0 310px;" if wide else "flex: 0 0 260px;") in css
+    assert ("max-width: none;" if wide else "max-width: 74ch;") in css
+    assert ("div.documentwrapper { min-width: 600px;" if wide else "div.documentwrapper { min-width: 0px;") in css
     assert ('name="q"' in html) == (builder == "html" and not wide)
     if builder == "html":
         assert (out / "search.html").exists() and (out / "searchindex.js").exists()
@@ -69,10 +69,11 @@ def test_heading_style(tmp_path, builder, style, uppercase):
         assert result.returncode and "heading_style" in result.stderr
         return
     assert result.returncode == 0, result.stderr
-    css = (out / "_static/procitec.css").read_text(encoding="utf-8")
+    css = (out / "_static/procitec-light.css").read_text(encoding="utf-8")
     assert ("border-bottom: 2px solid #e40046" in css) == (style == "underline")
     assert ("border-bottom: 1px solid #d7dadd" in css) == (style == "underline")
-    assert ("div.body :is(h1,h2,h3) { text-transform: uppercase;" in css) == uppercase
+    css = (out / "_static/procitec.css").read_text(encoding="utf-8")
+    assert ("div.body h1, div.body h2, div.body h3 { text-transform: uppercase;" in css) == uppercase
     assert "Setup" in (out / "index.html").read_text(encoding="utf-8")
 
 
@@ -94,15 +95,15 @@ def test_colors(tmp_path, builder, options, levels, shade):
     )
     subprocess.run([sys.executable, "-m", "sphinx", "-qW", "-b", builder, tmp_path, out], check=True)
     html = (out / "index.html").read_text(encoding="utf-8")
-    css = (out / "_static/procitec.css").read_text(encoding="utf-8")
+    css = (out / "_static/procitec-light.css").read_text(encoding="utf-8")
     for value in ("A &amp; B", "List", "Cell"):
         assert f'<span class="procitec-red">{value}</span>' in html
-    assert "div.body .procitec-red { color: var(--brand); }" in css
-    assert ("div.body :is(ul, ol) > li::marker { color: var(--brand); }" in css) == options.get(
+    assert "div.body .procitec-red { color: #e50045; }" in css
+    assert ("div.body ul > li::marker, div.body ol > li::marker { color: #e50045; }" in css) == options.get(
         "red_list_markers", False
     )
     for level in range(1, 7):
-        assert (f"div.body h{level} {{ color: var(--brand); }}" in css) == (level in levels)
+        assert (f"div.body h{level} {{ color: #e50045; }}" in css) == (level in levels)
     if shade:
         assert f"background-color: {shade};" in css
     else:
@@ -112,6 +113,7 @@ def test_colors(tmp_path, builder, options, levels, shade):
 @pytest.mark.parametrize(
     "key,value",
     [
+        ("color_scheme", "sepia"),
         ("underline_headings", [0]),
         ("underline_headings", [True]),
         ("underline_headings", "1,2"),
@@ -145,8 +147,31 @@ def test_underline_levels(tmp_path, builder, levels, style):
     (tmp_path / "conf.py").write_text(f"html_theme='procitec'\nhtml_theme_options={options!r}\n", encoding="utf-8")
     (tmp_path / "index.rst").write_text("Manual\n======\n", encoding="utf-8")
     subprocess.run([sys.executable, "-m", "sphinx", "-qW", "-b", builder, tmp_path, out], check=True)
-    css = (out / "_static/procitec.css").read_text(encoding="utf-8")
+    css = (out / "_static/procitec-light.css").read_text(encoding="utf-8")
     for level in range(1, 7):
         line = "7px; border-bottom: 2px solid #e40046" if level <= 2 else "5px; border-bottom: 1px solid #d7dadd"
         assert (f"div.body h{level} {{ padding-bottom: {line}; }}" in css) == (level in levels)
-        assert (f"div.body h{level} {{ color: var(--brand); }}" in css) == (level == 3)
+        assert (f"div.body h{level} {{ color: #e50045; }}" in css) == (level == 3)
+
+
+@pytest.mark.parametrize("builder", ["html", "singlehtml"])
+@pytest.mark.parametrize("scheme", [None, "light", "auto", "dark"])
+def test_color_scheme(tmp_path, builder, scheme):
+    out = tmp_path / "_build"
+    options = {"color_scheme": scheme} if scheme else {}
+    (tmp_path / "conf.py").write_text(f"html_theme='procitec'\nhtml_theme_options={options!r}\n")
+    (tmp_path / "index.rst").write_text("Manual\n======\n")
+    subprocess.run([sys.executable, "-m", "sphinx", "-qW", "-b", builder, tmp_path, out], check=True)
+    html = (out / "index.html").read_text(encoding="utf-8")
+    assert html.index("procitec.css") < html.index("procitec-light.css")
+    if scheme in ("dark", "auto"):
+        assert html.index("procitec-light.css") < html.index("procitec-dark.css")
+        media = "screen" if scheme == "dark" else "screen and (prefers-color-scheme: dark)"
+        assert f'media="{media}"' in html
+    else:
+        assert "procitec-dark.css" not in html
+    for name, shade in [("light", "#ffffff"), ("dark", "#191d23")]:
+        css = (out / f"_static/procitec-{name}.css").read_text(encoding="utf-8")
+        assert "var(" not in css and "@media" not in css and "@import" not in css
+        assert f"background-color: {shade}" in css
+    assert "div.body .highlight .k " in css

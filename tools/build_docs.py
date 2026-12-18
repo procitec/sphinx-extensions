@@ -38,7 +38,9 @@ def validate(site, previews):
     errors = []
     for page, data in pages.items():
         options = previews.get(page.parent, {})
-        assets = ["procitec.css", "typography.css"]
+        assets = ["procitec.css", "typography.css", "procitec-light.css"]
+        if options.get("color_scheme", "auto") != "light":
+            assets.append("procitec-dark.css")
         if not options.get("nosidebar"):
             assets.append("go2signals.svg" if options.get("brand") == "go2signals" else "procitec-full.png")
         for asset in assets:
