@@ -5,6 +5,7 @@ import subprocess
 import sys
 import time
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 import pytest
@@ -95,8 +96,9 @@ def build(src, builder="html", *, jobs=1, fails=False):
         text=True,
         capture_output=True,
         encoding="utf-8",
-        env={**os.environ, "PYTHONUTF8": "1"},
+        env={**os.environ, "PYTHONUTF8": "1", "PYTHONFAULTHANDLER": "1"},
     )
+    assert result.returncode >= 0, f"Sphinx terminated by signal {-result.returncode}\n{result.stdout}{result.stderr}"
     assert bool(result.returncode) == fails, result.stdout + result.stderr
     return result.stderr if fails else out
 
@@ -175,15 +177,27 @@ def test_encoding_and_fallback(src):
     assert "Grüße" in text and "Details about the file." in text
 
 
-@pytest.mark.parametrize("embed,images", [(True, False), (True, True), (False, True)])
-def test_pdf(src, embed, images):
+@pytest.fixture
+def pdf_src(src):
     pytest.importorskip("sphinx_simplepdf")
+    put(src / "_static/simplepdf-test.css", Path(__file__).with_name("simplepdf-test.css").read_text(encoding="utf-8"))
+    with (src / "conf.py").open("a", encoding="utf-8") as conf:
+        conf.write("""
+simplepdf_use_weasyprint_api = True
+html_static_path = ["_static"]
+html_css_files = ["simplepdf-test.css"]
+""")
+    return src
+
+
+@pytest.mark.parametrize("embed,images", [(True, False), (True, True), (False, True)])
+def test_pdf(pdf_src, embed, images):
+    src = pdf_src
     from pypdf import PdfReader
 
     with (src / "conf.py").open("a", encoding="utf-8") as conf:
         conf.write(f"""
 extensions.append('sphinx_test_spec')
-simplepdf_use_weasyprint_api = True
 attachments_embed_pdf = {embed}
 attachments_embed_images = {images}
 """)
@@ -222,12 +236,12 @@ def pdf_links(pdf):
 
 
 @pytest.mark.parametrize("lists", [0, 1, 2])
-def test_pdf_numbered_links(src, lists):
-    pytest.importorskip("sphinx_simplepdf")
+def test_pdf_numbered_links(pdf_src, lists):
+    src = pdf_src
     from pypdf import PdfReader
 
     with (src / "conf.py").open("a", encoding="utf-8") as conf:
-        conf.write("\nlanguage = 'de'\nsimplepdf_use_weasyprint_api = True\n")
+        conf.write("\nlanguage = 'de'\n")
     index = src / "index.rst"
     put(index, index.read_text(encoding="utf-8").replace(".. attachment-list::", ".. attachment-list::\n\n" * lists))
     with (src / "other.rst").open("a", encoding="utf-8") as doc:
@@ -282,12 +296,12 @@ def test_pdf_numbered_links(src, lists):
         assert "Anlagen" in text
 
 
-def test_pdf_image_with_target_and_download(src):
-    pytest.importorskip("sphinx_simplepdf")
+def test_pdf_image_with_target_and_download(pdf_src):
+    src = pdf_src
     from pypdf import PdfReader
 
     with (src / "conf.py").open("a", encoding="utf-8") as conf:
-        conf.write("\nsimplepdf_use_weasyprint_api = True\nattachments_embed_images = False\n")
+        conf.write("\nattachments_embed_images = False\n")
     put(
         src / "index.rst",
         """Example

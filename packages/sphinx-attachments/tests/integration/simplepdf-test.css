@@ -1,0 +1,15 @@
+/* Avoid SimplePDF 1.7's generic monospace alias on affected Pango versions. */
+@font-face {
+    font-family: "Test Fira Mono";
+    src: url("fonts/FiraMono-Regular.ttf");
+}
+
+@font-face {
+    font-family: "Test Fira Mono";
+    font-weight: bold;
+    src: url("fonts/FiraMono-Bold.ttf");
+}
+
+pre, code, kbd, samp, tt {
+    font-family: "Test Fira Mono";
+}
