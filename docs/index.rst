@@ -17,6 +17,7 @@ Themes
 Images and tables
 -----------------
 
+* `sphinx-attachments <sphinx-attachments/index.html>`_ provides downloads, figures, code listings and PDF attachments.
 * `sphinx-autoimage <sphinx-autoimage/index.html>`_ selects image sizes by builder and adjusts figure margins.
 * `sphinx-rst-table <sphinx-rst-table/index.html>`_ supports rich cell content, merged cells and row references.
 

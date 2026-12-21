@@ -66,9 +66,12 @@ def check_wheels(dist):
             env = Path(tmp) / "venv"
             python = env / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
             subprocess.run(["uv", "venv", "--python", sys.executable, env], cwd=tmp, check=True)
-            # A constraint chooses the local linter only if the wheel actually requires it.
+            # A constraint chooses local dependencies only if the wheel actually requires it.
             constraints = Path(tmp) / "constraints.txt"
-            constraints.write_text("gherkin-lint @ " + wheels["gherkin_lint"].as_uri() + "\n", encoding="utf-8")
+            constraints.write_text(
+                "".join(f"{name} @ {wheels[name].as_uri()}\n" for name in ("gherkin_lint", "sphinx_autoimage")),
+                encoding="utf-8",
+            )
             subprocess.run(["uv", "pip", "install", "--python", python, "-c", constraints, wheel], cwd=tmp, check=True)
             subprocess.run(["uv", "pip", "check", "--python", python], cwd=tmp, check=True)
             if module == "gherkin_lint":

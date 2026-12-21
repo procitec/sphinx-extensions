@@ -1,0 +1,55 @@
+[build-system]
+requires = ["uv_build>=0.10.0,<0.12.0"]
+build-backend = "uv_build"
+
+[project]
+name = "sphinx-attachments"
+version = "27.0.0"
+description = "Local downloads, illustrations, code listings and PDF attachments for Sphinx."
+readme = "README.md"
+requires-python = ">=3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "PROCITEC GmbH" }
+]
+keywords = ["sphinx", "extension", "attachment", "code", "documentation"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: Sphinx :: Extension",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Documentation",
+  "Topic :: Software Development :: Documentation"
+]
+dependencies = [
+  "sphinx-autoimage>=27.0.0",
+  "Sphinx>=7.2,<10"
+]
+
+[project.urls]
+Repository = "https://github.com/procitec/sphinx-extensions/tree/main/packages/sphinx-attachments"
+Documentation = "https://procitec.github.io/sphinx-extensions/sphinx-attachments/"
+Issues = "https://github.com/procitec/sphinx-extensions/issues"
+
+[dependency-groups]
+dev = [
+  "pytest>=8",
+  "pytest-xdist>=3",
+  "ruff>=0.8"
+]
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+extend = "../../pyproject.toml"
+src = ["src", "tests"]
+
+[tool.uv.sources]
+sphinx-autoimage = { workspace = true }

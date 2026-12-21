@@ -8,6 +8,7 @@ sphinx-gherkinfile was derived from sphinx-gherkin but should be discouraged for
 | Documentation | Purpose |
 | --- | --- |
 | [sphinx-procitec-theme](https://procitec.github.io/sphinx-extensions/sphinx-procitec-theme/) | Style HTML guides for PROCITEC and go2signals. |
+| [sphinx-attachments](https://procitec.github.io/sphinx-extensions/sphinx-attachments/) | Link local files, display images and code, and embed originals in PDF. |
 | [sphinx-autoimage](https://procitec.github.io/sphinx-extensions/sphinx-autoimage/) | Choose image scales for each Sphinx builder and control figure margins in HTML. |
 | [sphinx-gherkin-feature](https://procitec.github.io/sphinx-extensions/sphinx-gherkin-feature/) | Write Gherkin in reStructuredText, lint scenarios and export feature files. |
 | [sphinx-gherkinfile](https://procitec.github.io/sphinx-extensions/sphinx-gherkinfile/) | Render existing Gherkin feature files in Sphinx without copying their contents. |

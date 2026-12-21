@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export>
+  <column name="temperature" unit="°C"/>
+  <column name="pressure" unit="bar"/>
+</export>

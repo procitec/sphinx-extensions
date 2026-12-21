@@ -45,6 +45,9 @@ jobs:
       - name: Ruff formatting
         run: uv run --no-sync ruff format --check packages tools docs testing
       - run: uv run --no-sync python tools/test_all.py
+      - name: Check SimplePDF attachments and test specification manifest
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: uv run --no-sync --with sphinx-simplepdf==1.7.0 python -m pytest -q packages/sphinx-attachments/tests -k test_pdf
       - name: Test concurrent pytest workers
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         run: uv run --no-sync python tools/test_all.py --parallel
