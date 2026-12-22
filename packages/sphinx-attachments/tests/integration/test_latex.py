@@ -108,11 +108,15 @@ def test_latex_project(tmp_path, embed, images, count):
     tex = (out / "manual.tex").read_text(encoding="utf-8")
     second = (out / "second.tex").read_text(encoding="utf-8")
     assert tex.count(r"\embedfile[") == count
-    assert tex.count(r"\hypertarget{sphinx-attachment-") == 4
-    assert tex.count(r"\hyperlink{sphinx-attachment-") == 5
+    assert tex.count(r"\hypertarget{sphinx-attachment-") == count
+    assert tex.count(r"\hyperlink{sphinx-attachment-") == (count + int(embed and images))
     assert "second.txt" not in tex and "data.xml" not in second
     assert second.count(r"\embedfile[") == int(embed)
-    assert "Anlage~1" in second
+    assert "second.txt" in second and "Anlage~" not in second
+    assert "sphinx-attachment-" not in second
+    if not embed:
+        assert "Dateiname" not in tex and "Anlage~" not in tex
+        assert "Daten" in tex and "pixel.png" in tex
     assert len(list((out / "sphinx-attachments").glob("*.bin"))) == count + int(embed)
     assert (r"\usepackage{embedfile}" in tex) == embed
 
@@ -146,11 +150,12 @@ def test_latex_compiled(tmp_path, engine):
             for ref in page.get("/Annots", [])
             if str(ref.get_object().get("/A", {}).get("/D", "")).startswith("sphinx-attachment-")
         ]
-        assert sorted(links) == (
-            ["sphinx-attachment-1"] if name == "second" else [f"sphinx-attachment-{n}" for n in (2, 2, 3, 4, 4)]
-        )
+        assert sorted(links) == ([] if name == "second" else [f"sphinx-attachment-{n}" for n in (2, 2, 3, 4, 4)])
         destinations = pdf.named_destinations
         assert all(link in destinations for link in links)
+        if name == "second":
+            assert not any(key.startswith("sphinx-attachment-") for key in destinations)
+            continue
         anchors = [destinations[f"sphinx-attachment-{n}"] for n in range(1, len(expected) + 1)]
         positions = [(pdf.get_destination_page_number(anchor), -float(anchor.top)) for anchor in anchors]
         assert positions == sorted(set(positions))

@@ -235,19 +235,12 @@ def pdf_table(files, headers, targets, *, tex=False):
     return table
 
 
-def render_pdf(app, doctree, placeholders, files):
-    """Number the assembled book once, linking every mention to its first index."""
-    tex = app.builder.name == "latex"
-    if not files:
+def pdf_index(doctree, placeholders, files, headers, *, tex):
+    """Only provide destinations for explicitly placed, nonempty tables."""
+    if not files or not placeholders:
         for placeholder in placeholders:
             placeholder.replace_self([])
-        return
-
-    language = (app.config.language or "en").lower().replace("_", "-").split("-")[0]
-    if language == "de":
-        label, heading, headers = "Anlage", "Anlagen", ("Nr.", "Bezeichnung", "Dateiname")
-    else:
-        label, heading, headers = "Attachment", "Attachments", ("No.", "Description", "Filename")
+        return {}
 
     used_ids = {name for element in doctree.findall(nodes.Element) for name in element["ids"]}
     targets = {}
@@ -257,15 +250,26 @@ def render_pdf(app, doctree, placeholders, files):
             anchor += "-a"
         targets[use.path] = (number, anchor)
 
-    if not placeholders:
-        placeholder = nodes.container()
-        doctree += nodes.rubric("", heading)
-        doctree += placeholder
-        placeholders.append(placeholder)
     for index, placeholder in enumerate(placeholders):
         placeholder.replace_self(pdf_table(files, headers, targets if index == 0 else {}, tex=tex))
+    return targets
+
+
+def render_pdf(app, doctree, placeholders, files):
+    """Embedding is independent of whether the author requested an index."""
+    tex = app.builder.name == "latex"
+    if tex and files and not latex.embed(app, doctree, files):
+        files = []
+    language = (app.config.language or "en").lower().replace("_", "-").split("-")[0]
+    if language == "de":
+        label, headers = "Anlage", ("Nr.", "Bezeichnung", "Dateiname")
+    else:
+        label, headers = "Attachment", ("No.", "Description", "Filename")
+    targets = pdf_index(doctree, placeholders, files, headers, tex=tex)
 
     def reference(path, text):
+        if path not in targets:
+            return [nodes.Text(text)]
         number, anchor = targets[path]
         if tex:
             marker = nodes.raw("", rf"\hyperlink{{{anchor}}}{{[{label}~{number}]}}", format="latex")
@@ -280,8 +284,6 @@ def render_pdf(app, doctree, placeholders, files):
             node.replace_self(reference(Path(node["attachment_path"]), node.astext()))
 
     add_image_references(doctree, reference)
-    if tex:
-        latex.embed(app, doctree, files)
 
 
 def add_image_references(doctree, reference):
@@ -300,8 +302,10 @@ def add_image_references(doctree, reference):
 
 
 def render(app, doctree, docname):
-    if app.builder.name == "simplepdf":
-        files = entries(app.env, images=True)
+    if app.builder.name in {"simplepdf", "latex"} and not app.config.attachments_embed_pdf:
+        files = []
+    elif app.builder.name == "simplepdf":
+        files = entries(app.env, images=app.config.attachments_embed_images)
     elif app.builder.name == "latex":
         # A project may build several manuals. Select only references still
         # present after toctree assembly, including hidden registrations.
@@ -311,7 +315,11 @@ def render(app, doctree, docname):
             for key in ("attachment_path", "attachment_illustration")
             if key in node
         }
-        files = [use for use in entries(app.env, images=True, documents=app.builder.docnames) if use.path in paths]
+        files = [
+            use
+            for use in entries(app.env, images=app.config.attachments_embed_images, documents=app.builder.docnames)
+            if use.path in paths
+        ]
     for para in list(doctree.findall(nodes.paragraph)):
         if para.get("attachment_hidden"):
             para.replace_self([])

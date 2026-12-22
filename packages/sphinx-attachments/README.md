@@ -1,8 +1,8 @@
 # sphinx-attachments
 
 Use local files in Sphinx as downloads, illustrations or highlighted code.
-SimplePDF, pdfLaTeX and LuaLaTeX embed originals and link numbered references
-to the corresponding rows in the file index. Qt Help packages the originals in the compiled help
+SimplePDF, pdfLaTeX and LuaLaTeX embed originals by default. Add
+`.. attachment-list::` to enable the PDF table and numbered links. Qt Help packages the originals in the compiled help
 file and supports custom link schemes via `attachments_qthelp_prefix`.
 No requirements database is needed.
 

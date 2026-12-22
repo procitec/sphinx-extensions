@@ -101,8 +101,8 @@ Illustrations
       Export dialog
 
 Image and figure options follow sphinx-autoimage. Only the attachment search
-paths are used. PDF output adds the filename and a clickable number below
-each image and after each figure caption. The marker jumps to the same
+paths are used. PDF output shows the filename below each image and after
+each figure caption. With a PDF index, the clickable number jumps to the same
 index row whenever the file is used again, even across chapters. Any
 explicit image target remains independent of the marker.
 
@@ -112,7 +112,8 @@ file using the attachment role or directive.
 File index and output
 ---------------------
 
-Place ``.. attachment-list::`` on its own line. The list includes hidden
+Place ``.. attachment-list::`` on its own line where you want the list.
+The directive generates no heading. The list includes hidden
 files and code listings across all source documents. The PDF and Qt Help indexes
 also include files used solely as illustrations. Entries are sorted by title or filename and grouped by
 resolved file path. The first explicit title in document-name and source
@@ -220,12 +221,11 @@ intermediate files use opaque names. The viewer's attachment panel uses
 the original Unicode filenames. Legacy PDF readers may show a numbered
 ASCII fallback for duplicate or non-ASCII names.
 
-Each manual in ``latex_documents`` gets its own index, numbers and files.
+Each manual in ``latex_documents`` has independent files and an optional index.
 Hidden entries count as references. Repeated links and repeated illustrations
 share one embedded original. The same embedding switches apply to both PDF
 builders. With a different engine such as XeLaTeX, disable embedding with
-``attachments_embed_pdf = False`` to keep the numbered links without a
-warning. An unsupported engine otherwise triggers a warning that fails
+``attachments_embed_pdf = False`` to suppress the embedding warning. An unsupported engine otherwise triggers a warning that fails
 a build using ``-W``.
 
 Use PNG, JPEG or PDF for inline illustrations. For SVG this guide enables
@@ -235,7 +235,17 @@ converted image appears on the page and the original SVG is embedded.
 Numbered references in PDF
 --------------------------
 
-Use the usual role and directives. No extra numbering or labels are needed.
+Embedding works independently of the index. In SimplePDF and LaTeX PDFs,
+``.. attachment-list::`` adds only a table at that location. Supply your own
+heading if desired. The extension never appends a list automatically.
+
+* With embedding enabled and no list directive, the original files remain
+  available in the PDF viewer. Labels and filenames appear without numbers
+  or internal links.
+* With ``attachments_embed_pdf = False``, a list directive produces no output.
+  Any heading written separately in the source remains visible.
+* With embedding enabled and a list directive, only embedded files get
+  numbered rows and links. An empty index produces no table.
 
 .. code-block:: rst
 
@@ -279,12 +289,10 @@ labels. Choose your own section heading when placing the directive.
   a code listing. For example, the first illustration in an otherwise empty
   index appears as “overview.png [Attachment 1]”. The original image file is
   embedded once by default, in addition to its visible rendering. Disabling
-  image embedding keeps the markers and index rows. An image explicitly
+  image embedding omits image-only rows and markers. An image explicitly
   registered as a download still follows the general embedding setting.
-* Without a list directive, each PDF builder adds an index at the end if there are
-  entries. With multiple lists, all links go to the first one.
-* These are internal navigation links. They work even with embedding
-  disabled. To open an embedded file, use the PDF viewer's attachments panel.
+* With multiple lists, all links go to the first one. To open an embedded
+  file, use the PDF viewer's attachments panel.
   HTML and SingleHTML retain direct downloads and an unnumbered list.
 
 Working example

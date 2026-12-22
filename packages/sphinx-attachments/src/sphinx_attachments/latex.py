@@ -18,11 +18,6 @@ def pdf_string(value):
 
 
 def embed(app, doctree, files):
-    if not app.config.attachments_embed_pdf:
-        return
-    selected = [use for use in files if not use.illustration or app.config.attachments_embed_images]
-    if not selected:
-        return
     if app.config.latex_engine not in ENGINES:
         log.warning(
             "Cannot embed attachments with %s. Use pdflatex or lualatex, or disable attachments_embed_pdf.",
@@ -30,16 +25,16 @@ def embed(app, doctree, files):
             type="attachments",
             subtype="latex_engine",
         )
-        return
+        return False
 
     if not app.registry.has_latex_package("embedfile"):
         app.add_latex_package("embedfile", after_hyperref=True)
     directory = Path(app.outdir) / "sphinx-attachments"
     directory.mkdir(exist_ok=True)
-    names = Counter(use.path.name for use in selected)
+    names = Counter(use.path.name for use in files)
     commands = []
     reserved = set(names)
-    for number, use in enumerate(selected, 1):
+    for number, use in enumerate(files, 1):
         # Reuse the Sphinx download directory ID as a portable staging name.
         key = Path(use.filename).parent.name
         staged = directory / f"{key}.bin"
@@ -59,3 +54,4 @@ def embed(app, doctree, files):
             rf"{{sphinx-attachments/{staged.name}}}"
         )
     doctree += nodes.raw("", "\n".join(commands), format="latex")
+    return True

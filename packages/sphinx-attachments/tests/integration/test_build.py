@@ -220,9 +220,18 @@ attachments_embed_images = {images}
         (p.name, p.read_bytes()) for p in expected
     )
     assert "local" in "".join(p.extract_text() for p in pdf.pages)
-    assert "First [Attachment 4]" in " ".join(" ".join(p.extract_text() for p in pdf.pages).split())
-    assert pdf_links(pdf).count("sphinx-attachment-4") == 2
-    assert pdf_links(pdf).count("sphinx-attachment-3") == 2
+    html = page(out / "index.html")
+    if not embed:
+        assert not html.select("table.attachment-list, a.attachment-ref")
+        assert not pdf_links(pdf)
+        assert "First" in html.get_text() and "diagram one.svg" in html.get_text()
+        assert "Internal notes" not in html.get_text()
+        return
+    number = 4 if images else 3
+    assert f"First [Attachment {number}]" in " ".join(" ".join(p.extract_text() for p in pdf.pages).split())
+    assert pdf_links(pdf).count(f"sphinx-attachment-{number}") == 2
+    assert len(html.select("table.attachment-list tbody tr")) == (6 if images else 5)
+    assert bool(html.select_one("figure + p a.attachment-ref")) == images
 
 
 def pdf_links(pdf):
@@ -250,7 +259,18 @@ def test_pdf_numbered_links(pdf_src, lists):
     out = build(src, "simplepdf")
     html = page(out / "index.html")
     tables = html.select("table.attachment-list")
-    assert len(tables) == max(1, lists)
+    assert len(tables) == lists
+    pdf = PdfReader(out / "Example.pdf")
+    assert len(list(pdf.attachment_list)) == 7
+    assert "Anlagen" not in html.get_text()
+    if not lists:
+        assert not html.select("a.attachment-ref")
+        assert not pdf_links(pdf)
+        assert not any(name.startswith("sphinx-attachment-") for name in pdf.named_destinations)
+        text = " ".join(" ".join(p.extract_text() for p in pdf.pages).split())
+        assert "[Anlage" not in text and "Internal notes" not in text
+        assert all(label in text for label in ("First", "Anleitung", "data.xml", "diagram one.svg"))
+        return
     expected_rows = [
         ["A1", "Anleitung", "sample.txt"],
         ["A2", "—", "data.xml"],
@@ -274,9 +294,7 @@ def test_pdf_numbered_links(pdf_src, lists):
     assert [a.get_text().replace("\u00a0", " ") for a in markers] == [f"[Anlage {n}]" for n in numbers]
     assert [a["href"] for a in markers] == ["#" + anchors[n - 1] for n in numbers]
 
-    pdf = PdfReader(out / "Example.pdf")
     assert pdf_links(pdf) == [anchors[n - 1] for n in numbers]
-    assert len(list(pdf.attachment_list)) == 7
     assert [a.content for a in pdf.attachment_list if a.name == "diagram one.svg"] == [
         (src / "files/diagram one.svg").read_bytes()
     ]
@@ -292,8 +310,6 @@ def test_pdf_numbered_links(pdf_src, lists):
     assert "Anleitung [Anlage 1]" in text
     assert "data.xml [Anlage 5]" in text
     assert text.count("diagram one.svg [Anlage 4]") == 2
-    if not lists:
-        assert "Anlagen" in text
 
 
 def test_pdf_image_with_target_and_download(pdf_src):
