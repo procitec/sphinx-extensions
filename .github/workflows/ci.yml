@@ -51,6 +51,13 @@ jobs:
       - name: Test concurrent pytest workers
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         run: uv run --no-sync python tools/test_all.py --parallel
+      - name: Compile PDF attachments with pdfLaTeX and LuaLaTeX
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends texlive-latex-extra texlive-luatex texlive-fonts-recommended texlive-lang-german texlive-plain-generic lmodern
+          for file in embedfile.sty ngerman.ldf fncychap.sty lmodern.sty luaotfload-main.lua; do kpsewhich "$file"; done
+          uv run --no-sync python -m pytest -q packages/sphinx-attachments/tests -k test_latex_compiled
       - name: Measure branch coverage
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.14'
         run: uv run --no-sync python tools/test_all.py --coverage

@@ -1,7 +1,8 @@
 import os
 
 project = "sphinx-attachments"
-extensions = ["sphinx_attachments"]
+extensions = ["sphinx_attachments", "sphinx.ext.imgconverter"]
+latex_elements = {"fontpkg": r"\usepackage{lmodern}"}
 html_theme = "procitec"
 copyright = "2026, PROCITEC GmbH"
 exclude_patterns = ["_build"]

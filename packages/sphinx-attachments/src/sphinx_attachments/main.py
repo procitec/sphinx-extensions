@@ -18,7 +18,7 @@ from sphinx.util import logging
 from sphinx.util.docutils import ReferenceRole, SphinxDirective
 from sphinx_autoimage.main import Autofigure, Autoimage
 
-from . import qthelp
+from . import latex, qthelp
 
 log = logging.getLogger(__name__)
 
@@ -193,9 +193,11 @@ def collect_names(app, doctree):
             use.filename = Path(destination).as_posix()
 
 
-def entries(env, *, images=False):
+def entries(env, *, images=False, documents=None):
     selected = {}
     for doc in sorted(registry(env)):
+        if documents is not None and doc not in documents:
+            continue
         for use in registry(env)[doc].uses:
             if use.illustration and not images:
                 continue
@@ -212,7 +214,7 @@ def table_row(*values):
     return row
 
 
-def pdf_table(files, headers, targets):
+def pdf_table(files, headers, targets, *, tex=False):
     table = nodes.table(classes=["attachment-list", "colwidths-given"])
     group = nodes.tgroup(cols=3)
     table += group
@@ -224,14 +226,18 @@ def pdf_table(files, headers, targets):
     for number, use in enumerate(files, 1):
         row = table_row(f"A{number}", use.title or "—", use.path.name)
         if targets:
-            row["ids"].append(targets[use.path][1])
+            anchor = targets[use.path][1]
+            if tex:
+                row[0][0].insert(0, nodes.raw("", rf"\hypertarget{{{anchor}}}{{}}", format="latex"))
+            else:
+                row["ids"].append(anchor)
         body += row
     return table
 
 
-def render_pdf(app, doctree, placeholders):
+def render_pdf(app, doctree, placeholders, files):
     """Number the assembled book once, linking every mention to its first index."""
-    files = entries(app.env, images=True)
+    tex = app.builder.name == "latex"
     if not files:
         for placeholder in placeholders:
             placeholder.replace_self([])
@@ -257,10 +263,13 @@ def render_pdf(app, doctree, placeholders):
         doctree += placeholder
         placeholders.append(placeholder)
     for index, placeholder in enumerate(placeholders):
-        placeholder.replace_self(pdf_table(files, headers, targets if index == 0 else {}))
+        placeholder.replace_self(pdf_table(files, headers, targets if index == 0 else {}, tex=tex))
 
     def reference(path, text):
         number, anchor = targets[path]
+        if tex:
+            marker = nodes.raw("", rf"\hyperlink{{{anchor}}}{{[{label}~{number}]}}", format="latex")
+            return [nodes.Text(text + " "), marker]
         marker = nodes.reference(
             "", f"[{label}\u00a0{number}]", internal=True, refid=anchor, classes=["attachment-ref"]
         )
@@ -271,6 +280,8 @@ def render_pdf(app, doctree, placeholders):
             node.replace_self(reference(Path(node["attachment_path"]), node.astext()))
 
     add_image_references(doctree, reference)
+    if tex:
+        latex.embed(app, doctree, files)
 
 
 def add_image_references(doctree, reference):
@@ -289,12 +300,24 @@ def add_image_references(doctree, reference):
 
 
 def render(app, doctree, docname):
+    if app.builder.name == "simplepdf":
+        files = entries(app.env, images=True)
+    elif app.builder.name == "latex":
+        # A project may build several manuals. Select only references still
+        # present after toctree assembly, including hidden registrations.
+        paths = {
+            Path(node[key])
+            for node in doctree.findall(nodes.Element)
+            for key in ("attachment_path", "attachment_illustration")
+            if key in node
+        }
+        files = [use for use in entries(app.env, images=True, documents=app.builder.docnames) if use.path in paths]
     for para in list(doctree.findall(nodes.paragraph)):
         if para.get("attachment_hidden"):
             para.replace_self([])
     placeholders = [node for node in doctree.findall(nodes.container) if node.get("attachment_list")]
-    if app.builder.name == "simplepdf":
-        render_pdf(app, doctree, placeholders)
+    if app.builder.name in {"simplepdf", "latex"}:
+        render_pdf(app, doctree, placeholders, files)
         return
     if app.builder.name == "qthelp":
         files = {use.path: use for use in entries(app.env, images=True)}
